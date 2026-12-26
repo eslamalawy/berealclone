@@ -9,7 +9,10 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/myicon/ssssure.png",
-      "useCocoaPods": false
+      "useCocoaPods": false,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "We need to access your photo library so you can choose photos to upload."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +22,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.berealclone"
+      "package": "com.anonymous.berealclone",
+      "permissions": ["CAMERA", "READ_MEDIA_IMAGES"]
     },
     "web": {
       "output": "server",

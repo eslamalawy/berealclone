@@ -1,7 +1,7 @@
 import { BottomSheet, Button, Column, Text } from "@expo/ui";
 import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
-import ColorPickerIOS from "../components/color-picker.ios";
+import ColorPickerIOS from "../../components/color-picker.ios";
 
 export default function Profile() {
   const [isPresented, setIsPresented] = useState(false);
