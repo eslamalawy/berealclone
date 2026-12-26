@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "berealclone",
+    "name": "Dis App",
     "slug": "berealclone",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,7 +8,7 @@
     "scheme": "berealclone",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/myicon/ssssure.png",
       "useCocoaPods": false
     },
     "android": {
@@ -18,7 +18,8 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.anonymous.berealclone"
     },
     "web": {
       "output": "server",

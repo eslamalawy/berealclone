@@ -1,7 +1,7 @@
+import { Button, Host } from "@expo/ui";
 import { Link, useRouter } from "expo-router";
 import {
   ActivityIndicator,
-  Button,
   StyleSheet,
   Text,
   TextInput,
@@ -15,12 +15,14 @@ export default function Index() {
       <TextInput placeholder="email" />
       <ActivityIndicator size={"large"} />
       <Link href={"/about"}> Go to About Screen </Link>
-      <Button
-        title="Navigate"
-        onPress={() => {
-          router.push("/about");
-        }}
-      />
+      <Host matchContents>
+        <Button
+          onPress={() => {
+            router.push("/about");
+          }}
+          label="Navigate To About"
+        ></Button>
+      </Host>
     </View>
   );
 }
