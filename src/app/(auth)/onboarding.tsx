@@ -17,7 +17,6 @@ export default function Onboarding() {
   const [isLoading, setIsLoading] = useState(false);
   const [profileImage, setProfileImage] = useState<string | null>(null);
 
-  const handelComplete = () => {};
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
@@ -38,6 +37,34 @@ export default function Onboarding() {
       setProfileImage(result.assets[0].uri);
     }
   };
+
+  const takePhoto = async () => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert(
+        "Permission Needed",
+        "We need camera permissions to take a photo.",
+      );
+      return;
+    }
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets[0]) {
+      setProfileImage(result.assets[0].uri);
+    }
+  };
+  const showImagePicker = () => {
+    Alert.alert("Select Profile Image", "Choose an option", [
+      { text: "Camera", onPress: takePhoto },
+      { text: "Photo Library", onPress: pickImage },
+      { text: "Cancel", style: "cancel" },
+    ]);
+  };
+  const handelComplete = () => {};
   return (
     <SafeAreaView edges={["bottom", "top"]} style={styles.container}>
       <View style={styles.content}>
@@ -48,7 +75,10 @@ export default function Onboarding() {
           </Text>
         </View>
         <View style={styles.form}>
-          <TouchableOpacity style={styles.imageContainer} onPress={pickImage}>
+          <TouchableOpacity
+            style={styles.imageContainer}
+            onPress={showImagePicker}
+          >
             {profileImage ? (
               <Image
                 source={{ uri: profileImage }}
