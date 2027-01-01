@@ -1,6 +1,6 @@
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -18,9 +18,6 @@ export default function SignUpScreen() {
   const router = useRouter();
   const { signUp } = useAuth();
 
-  useEffect(() => {
-    router.push("/(auth)/onboarding");
-  }, []);
   const handleSignUp = async () => {
     if (!email || !password) {
       Alert.alert("Error", "Please fill in all fields!");
@@ -32,7 +29,9 @@ export default function SignUpScreen() {
     setIsLoading(true);
     try {
       await signUp(email, password);
+      router.push("/(auth)/onboarding");
     } catch (error) {
+      console.error("error while signup: ", error);
       Alert.alert("Error", "Failed to signup. Please try again");
     } finally {
       setIsLoading(false);

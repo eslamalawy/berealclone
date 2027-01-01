@@ -1,5 +1,9 @@
+import { useAuth } from "@/context/AuthContext";
+import { supabase } from "@/lib/supabase/client";
+import { uploadProfileImage } from "@/lib/supabase/storage";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -16,6 +20,8 @@ export default function Onboarding() {
   const [username, setUsername] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [profileImage, setProfileImage] = useState<string | null>(null);
+  const { user, updateUser } = useAuth();
+  const router = useRouter();
 
   const pickImage = async () => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -64,7 +70,70 @@ export default function Onboarding() {
       { text: "Cancel", style: "cancel" },
     ]);
   };
-  const handelComplete = () => {};
+  const handelComplete = async () => {
+    if (!name || !username) {
+      Alert.alert("Error", "Please fill in all fields!");
+    }
+
+    if (username.length < 3) {
+      Alert.alert("Error", "Username must be atleast 3 characters");
+    }
+
+    setIsLoading(true);
+    try {
+      // set onboarding as completed
+      if (!user) {
+        throw new Error("User not authenticated");
+      }
+      // check if username exists
+      const { data: existingUser } = await supabase
+        .from("profiles")
+        .select("id")
+        .eq("username", username)
+        .neq("id", user.id)
+        .single();
+
+      if (existingUser) {
+        Alert.alert(
+          "Error",
+          "This username is already taken. Please choose another one.",
+        );
+        setIsLoading(false);
+        return;
+      }
+
+      // Upload Profile Image
+      let profileImageUrl: string | undefined;
+      if (profileImage) {
+        try {
+          profileImageUrl = await uploadProfileImage(user.id, profileImage);
+        } catch (error) {
+          console.error("Error uploading profile image:", error);
+          Alert.alert(
+            "Warning",
+            "Failed to upload profile image. Continuing without image.",
+          );
+        }
+      }
+
+      // update profile
+      await updateUser({
+        name,
+        username,
+        profileImage: profileImageUrl,
+        onboardingCompleted: true,
+      });
+
+      router.replace("/(tabs)");
+    } catch (error) {
+      Alert.alert(
+        "Error",
+        "Failed to complete the onboarding. Please try again",
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
   return (
     <SafeAreaView edges={["bottom", "top"]} style={styles.container}>
       <View style={styles.content}>
