@@ -1,5 +1,9 @@
+import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   StyleSheet,
   Text,
   TextInput,
@@ -8,7 +12,30 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 export default function LoginScreen() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const { signIn } = useAuth();
   const router = useRouter();
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert("Error", "Please fill in all fields!");
+    }
+
+    setIsLoading(true);
+    try {
+      await signIn(email, password);
+      router.push("/(tabs)");
+    } catch (error) {
+      console.error("error while login: ", error);
+      Alert.alert("Error", "Failed to login. Please try again");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <SafeAreaView edges={["bottom", "top"]} style={styles.container}>
       <View style={styles.content}>
@@ -21,6 +48,8 @@ export default function LoginScreen() {
             keyboardType="email-address"
             autoComplete="email"
             autoCapitalize="none"
+            onChangeText={setEmail}
+            value={email}
             style={styles.input}
           />
 
@@ -31,9 +60,15 @@ export default function LoginScreen() {
             secureTextEntry
             autoCapitalize="none"
             style={styles.input}
+            onChangeText={setPassword}
+            value={password}
           />
-          <TouchableOpacity style={styles.button}>
-            <Text style={styles.buttonText}>Sign in</Text>
+          <TouchableOpacity style={styles.button} onPress={handleLogin}>
+            {isLoading ? (
+              <ActivityIndicator size={24} color={"#fff"} />
+            ) : (
+              <Text style={styles.buttonText}>Sign In</Text>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity
